@@ -24,7 +24,6 @@ Visual Studio Code.
 GitHub.
 
 5. Estructura del proyecto
-text
 
 CipherQuest/
 CipherQuest.java
