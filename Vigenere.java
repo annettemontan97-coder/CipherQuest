@@ -1,312 +1,166 @@
 import javax.swing.*;
 import java.awt.*;
+import java.util.Random;
 
 public class Vigenere {
 
-    // Metodo para cifrar mensajes
+    // CIFRAR Y DESCIFRAR
+
     public static String cifrar(String mensaje, String clave) {
-
-        StringBuilder resultado = new StringBuilder();
-
-        mensaje = mensaje.toUpperCase();
-        clave = clave.toUpperCase();
-
-        int posicionClave = 0;
-
-        for (int i = 0; i < mensaje.length(); i++) {
-
-            char letra = mensaje.charAt(i);
-
-            if (letra >= 'A' && letra <= 'Z') {
-
-                char letraClave =
-                        clave.charAt(posicionClave % clave.length());
-
-                int valor =
-                        (letra - 'A' + letraClave - 'A') % 26;
-
-                resultado.append((char) (valor + 'A'));
-                posicionClave++;
-
-            } else {
-                resultado.append(letra);
-            }
-        }
-
-        return resultado.toString();
+        return procesar(mensaje, clave, true);
     }
 
-    // Metodo para descifrar mensajes
     public static String descifrar(String mensaje, String clave) {
+        return procesar(mensaje, clave, false);
+    }
 
-        StringBuilder resultado = new StringBuilder();
+    private static String procesar(String mensaje, String clave, boolean cifrar) {
+        if (!claveValida(clave)) return "";
 
         mensaje = mensaje.toUpperCase();
         clave = clave.toUpperCase();
 
-        int posicionClave = 0;
+        StringBuilder resultado = new StringBuilder();
+        int posicion = 0;
 
-        for (int i = 0; i < mensaje.length(); i++) {
+        for (char c : mensaje.toCharArray()) {
+            if (c >= 'A' && c <= 'Z') {
+                int letra = c - 'A';
+                int valor = clave.charAt(posicion++ % clave.length()) - 'A';
 
-            char letra = mensaje.charAt(i);
-
-            if (letra >= 'A' && letra <= 'Z') {
-
-                char letraClave =
-                        clave.charAt(posicionClave % clave.length());
-
-                int valor =
-                        (letra - 'A' - (letraClave - 'A') + 26) % 26;
-
-                resultado.append((char) (valor + 'A'));
-                posicionClave++;
-
+                resultado.append((char) ('A' +
+                    (cifrar ? (letra + valor) % 26 : (letra - valor + 26) % 26)));
             } else {
-                resultado.append(letra);
+                resultado.append(c);
             }
         }
-
         return resultado.toString();
     }
 
-    // Validar la clave
     public static boolean claveValida(String clave) {
-
-        if (clave == null || clave.trim().isEmpty()) {
-            return false;
-        }
-
-        for (int i = 0; i < clave.length(); i++) {
-
-            char letra = Character.toUpperCase(clave.charAt(i));
-
-            if (letra < 'A' || letra > 'Z') {
-                return false;
-            }
-        }
-
-        return true;
+        return clave != null && clave.matches("[a-zA-Z]+");
     }
 
-    // Cifrar desde una ventana
+    // HERRAMIENTAS DE CIFRADO Y DESCIFRADO
+
     public static void cifrarMensaje(Component ventana) {
+        String mensaje = JOptionPane.showInputDialog(ventana, "Escribe el mensaje:");
+        if (mensaje == null || mensaje.trim().isEmpty()) return;
 
-        String mensaje = JOptionPane.showInputDialog(
-                ventana,
-                "Escribe el mensaje que deseas cifrar:");
-
-        if (mensaje == null || mensaje.trim().isEmpty()) {
-            return;
-        }
-
-        String clave = JOptionPane.showInputDialog(
-                ventana,
-                "Escribe la clave:");
-
+        String clave = JOptionPane.showInputDialog(ventana, "Ingresa la clave:");
         if (!claveValida(clave)) {
-
-            JOptionPane.showMessageDialog(
-                    ventana,
-                    "La clave debe contener solamente letras.");
-
+            JOptionPane.showMessageDialog(ventana, "Clave inválida. Utiliza solamente letras.");
             return;
         }
 
-        String resultado = cifrar(mensaje, clave);
-
-        JOptionPane.showMessageDialog(
-                ventana,
-                "MENSAJE CIFRADO\n\n" + resultado);
+        JOptionPane.showMessageDialog(ventana,
+            "Mensaje cifrado:\n" + cifrar(mensaje, clave));
     }
 
-    // Descifrar desde una ventana
     public static void descifrarMensaje(Component ventana) {
+        String mensaje = JOptionPane.showInputDialog(ventana, "Escribe el mensaje cifrado:");
+        if (mensaje == null || mensaje.trim().isEmpty()) return;
 
-        String mensaje = JOptionPane.showInputDialog(
-                ventana,
-                "Escribe el mensaje cifrado:");
-
-        if (mensaje == null || mensaje.trim().isEmpty()) {
-            return;
-        }
-
-        String clave = JOptionPane.showInputDialog(
-                ventana,
-                "Escribe la clave:");
-
+        String clave = JOptionPane.showInputDialog(ventana, "Ingresa la clave:");
         if (!claveValida(clave)) {
-
-            JOptionPane.showMessageDialog(
-                    ventana,
-                    "La clave debe contener solamente letras.");
-
+            JOptionPane.showMessageDialog(ventana, "Clave inválida. Utiliza solamente letras.");
             return;
         }
 
-        String resultado = descifrar(mensaje, clave);
-
-        JOptionPane.showMessageDialog(
-                ventana,
-                "MENSAJE DESCIFRADO\n\n" + resultado);
+        JOptionPane.showMessageDialog(ventana,
+            "Mensaje descifrado:\n" + descifrar(mensaje, clave));
     }
 
-    // Nivel 2
+    // NIVEL 2: RETOS ALEATORIOS
+
     public static int jugarNivel2(Component ventana) {
-
-        String mensajeCifrado = "XUEM AQGL";
-        String respuestaCorrecta = "LUNA AZUL";
-
-        String[] pistas = {
-            "El mensaje esta relacionado con la luna.",
-            "La primera palabra es un satelite natural.",
-            "La segunda palabra es un color."
+        String[][] retos = {
+            {"LUNA AZUL", "MAR", "Es un objeto del cielo.", "Tiene dos palabras.", "La primera palabra tiene cuatro letras."},
+            {"GATO NEGRO", "SOL", "Es un animal doméstico.", "Tiene dos palabras.", "La segunda palabra es un color."},
+            {"FLOR ROJA", "LUZ", "Es un elemento natural.", "Tiene dos palabras.", "La primera palabra es una planta."},
+            {"CASA GRANDE", "RED", "Es un lugar para vivir.", "Tiene dos palabras.", "La primera palabra tiene cuatro letras."}
         };
 
-        return jugarReto(
-                ventana,
-                "NIVEL 2",
-                mensajeCifrado,
-                respuestaCorrecta,
-                "MAR",
-                pistas);
+        return jugarReto(ventana, 2, retos);
     }
 
-    // Nivel 3
+    // NIVEL 3: RETOS ALEATORIOS
+
     public static int jugarNivel3(Component ventana) {
-
-        String mensajeCifrado = "BFBRRNBEMOM";
-        String respuestaCorrecta = "PLANETA AZUL";
-
-        String[] pistas = {
-            "Es un lugar del sistema solar.",
-            "Tiene oceanos y continentes.",
-            "Se le conoce por su color visto desde el espacio."
+        String[][] retos = {
+            {"PLANETA AZUL", "NUBE", "Se relaciona con el espacio.", "Tiene dos palabras.", "La primera palabra tiene siete letras."},
+            {"MENSAJE OCULTO", "CLAVE", "Se relaciona con la comunicación.", "Tiene dos palabras.", "La segunda significa escondido."},
+            {"DATOS SECRETOS", "LUNA", "Se relaciona con la información.", "Tiene dos palabras.", "La segunda significa confidenciales."},
+            {"RED SEGURA", "SOL", "Se relaciona con informática.", "Tiene dos palabras.", "La primera palabra tiene tres letras."}
         };
 
-        return jugarReto(
-                ventana,
-                "NIVEL 3",
-                mensajeCifrado,
-                respuestaCorrecta,
-                "NUBE",
-                pistas);
+        return jugarReto(ventana, 3, retos);
     }
 
-    // Funcion para jugar los niveles
-    private static int jugarReto(
-            Component ventana,
-            String nivel,
-            String mensaje,
-            String respuestaCorrecta,
-            String clave,
-            String[] pistas) {
+    // SISTEMA GENERAL DE RETOS
 
-        int intentos = 3;
-        int pistasUsadas = 0;
+    private static int jugarReto(Component ventana, int nivel, String[][] retos) {
+        String[] reto = retos[new Random().nextInt(retos.length)];
+        String respuesta = reto[0];
+        String clave = reto[1];
+        String mensaje = cifrar(respuesta, clave);
 
-        JOptionPane.showMessageDialog(
-                ventana,
-                nivel + ": CIFRADO VIGENERE\n\n"
-                + "Descifra el siguiente mensaje:\n"
-                + mensaje
-                + "\n\nTienes 3 intentos."
-                + "\nEscribe PISTA para recibir ayuda.");
+        int intentos = 3, pistas = 0;
+
+        JOptionPane.showMessageDialog(ventana,
+            "NIVEL " + nivel + " - VIGENERE\n\n" +
+            "Descifra el mensaje:\n" + mensaje +
+            "\nTienes 3 intentos.\nEscribe PISTA para obtener ayuda.");
 
         while (intentos > 0) {
+            String entrada = JOptionPane.showInputDialog(ventana,
+                "Mensaje: " + mensaje +
+                "\nIntentos: " + intentos +
+                "\nTu respuesta:");
 
-            String respuesta = JOptionPane.showInputDialog(
-                    ventana,
-                    nivel
-                    + "\n\nMensaje: " + mensaje
-                    + "\nIntentos restantes: " + intentos
-                    + "\nPistas utilizadas: " + pistasUsadas
-                    + "\n\nEscribe PISTA para recibir ayuda."
-                    + "\n\nIngresa tu respuesta:");
+            if (entrada == null) return 0;
+            entrada = entrada.trim().toUpperCase();
 
-            if (respuesta == null) {
-                return 0;
+            if (entrada.equals("PISTA")) {
+                if (pistas < 3) {
+                    JOptionPane.showMessageDialog(ventana, reto[pistas + 2]);
+                    pistas++;
+                } else {
+                    JOptionPane.showMessageDialog(ventana, "Ya utilizaste todas las pistas.");
+                }
+                continue;
             }
 
-            respuesta = respuesta.trim()
-                    .toUpperCase()
-                    .replaceAll("\\s+", " ");
+            if (entrada.equals(respuesta)) {
+                int puntos = 100 - pistas * 20;
 
-            if (respuesta.equals("PISTA")) {
-
-                if (pistasUsadas < pistas.length) {
-
-                    JOptionPane.showMessageDialog(
-                            ventana,
-                            "PISTA " + (pistasUsadas + 1)
-                            + "\n\n" + pistas[pistasUsadas]);
-
-                    pistasUsadas++;
-
-                } else {
-
-                    JOptionPane.showMessageDialog(
-                            ventana,
-                            "Ya utilizaste todas las pistas.");
-                }
-
-            } else if (respuesta.equals(respuestaCorrecta)) {
-
-                int puntos = 100 - (pistasUsadas * 20);
-
-                JOptionPane.showMessageDialog(
-                        ventana,
-                        "¡RESPUESTA CORRECTA!\n\n"
-                        + "Has descifrado el mensaje."
-                        + "\nLa clave utilizada era: " + clave
-                        + "\nPistas utilizadas: " + pistasUsadas
-                        + "\nPuntos obtenidos: " + puntos);
+                JOptionPane.showMessageDialog(ventana,
+                    "¡CORRECTO!\nRespuesta: " + respuesta +
+                    "\nPistas utilizadas: " + pistas +
+                    "\nPuntos obtenidos: " + puntos);
 
                 return puntos;
-
-            } else {
-
-                intentos--;
-
-                JOptionPane.showMessageDialog(
-                        ventana,
-                        "Respuesta incorrecta."
-                        + "\nIntentos restantes: " + intentos);
             }
+
+            intentos--;
+            if (intentos > 0)
+                JOptionPane.showMessageDialog(ventana, "Incorrecto. Te quedan " + intentos + " intentos.");
         }
 
-        JOptionPane.showMessageDialog(
-                ventana,
-                "Se terminaron tus intentos."
-                + "\nLa respuesta correcta era: "
-                + respuestaCorrecta
-                + "\nPuntos obtenidos: 0");
+        JOptionPane.showMessageDialog(ventana,
+            "Se terminaron tus intentos.\nRespuesta correcta: " + respuesta);
 
         return 0;
     }
 
-    // Debilidades del cifrado Vigenere
+    // DEBILIDADES DE VIGENERE
+
     public static void mostrarDebilidades(Component ventana) {
-
-        JOptionPane.showMessageDialog(
-                ventana,
-                "DEBILIDADES DEL CIFRADO VIGENERE\n\n"
-
-                + "1. CLAVES CORTAS:\n"
-                + "Si la clave es corta, se repite muchas veces.\n\n"
-
-                + "2. CLAVES FACILES DE ADIVINAR:\n"
-                + "Una clave sencilla puede facilitar el descifrado.\n\n"
-
-                + "3. ANALISIS DE FRECUENCIA:\n"
-                + "Se pueden estudiar los patrones de las letras "
-                + "para intentar descubrir el mensaje original.\n\n"
-
-                + "4. REUTILIZACION DE CLAVES:\n"
-                + "Usar la misma clave en varios mensajes puede "
-                + "facilitar el analisis de la informacion.\n\n"
-
-                + "El cifrado Vigenere fue importante en la historia, "
-                + "pero actualmente no es seguro para proteger "
-                + "informacion importante.");
+        JOptionPane.showMessageDialog(ventana,
+            "DEBILIDADES DEL CIFRADO VIGENERE\n\n" +
+            "- Puede ser vulnerable si la clave es corta.\n" +
+            "- La repetición de claves puede revelar patrones.\n" +
+            "- El análisis de frecuencias puede ayudar a encontrar la clave.\n" +
+            "- Si se conoce la clave, el mensaje puede descifrarse.");
     }
 }
